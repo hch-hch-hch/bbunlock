@@ -72,7 +72,6 @@ static id HGEnsurePrivilege(id p) {
 #pragma mark - 通用替换实现
 
 static BOOL hg_yes(id self, SEL _cmd) { return YES; }
-static BOOL hg_no(id self, SEL _cmd) { return NO; }
 static long long hg_one(id self, SEL _cmd) { return 1; }
 static long long hg_zero(id self, SEL _cmd) { return 0; }
 static long long hg_quota(id self, SEL _cmd) { return kHGQuota; }
