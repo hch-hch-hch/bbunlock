@@ -1,4 +1,4 @@
-# BBUnlock — 不背单词 5.11.10 会员 hook
+# BBUnlock — 单词 会员 hook
 
 目标 Bundle：`cn.com.langeasy.LangEasyLexis`　目标进程：`LangEasyLexis`
 
