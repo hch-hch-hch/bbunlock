@@ -38,18 +38,18 @@ jobs:
         run: |
           set -e
           export PATH="$THEOS/bin:$PATH"
-          make clean || true
+          rm -rf packages .theos/obj
           make package FINALPACKAGE=1 2>&1 | tail -50
           mkdir -p out
-          cp packages/*.deb out/BBUnlock-rootful.deb
+          deb=$(ls -1 packages/*.deb | head -1); echo "pkg=$deb"; cp "$deb" out/BBUnlock-rootful.deb
 
       - name: Build rootless
         run: |
           set -e
           export PATH="$THEOS/bin:$PATH"
-          make clean || true
+          rm -rf packages .theos/obj
           make package FINALPACKAGE=1 THEOS_PACKAGE_SCHEME=rootless 2>&1 | tail -50
-          cp packages/*.deb out/BBUnlock-rootless.deb
+          deb=$(ls -1 packages/*.deb | head -1); echo "pkg=$deb"; cp "$deb" out/BBUnlock-rootless.deb
 
       - uses: actions/upload-artifact@v4
         if: always()
