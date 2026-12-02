@@ -146,24 +146,21 @@ static id HGEnsurePrivilege(id p) {
 %end
 
 // ---------------------------------------------------------------------------
-#define HG_PRIV_ACCESSOR(name)          \
-- (id)name {                            \
-    return HGEnsurePrivilege(%orig);     \
-}
-
+// 11 个子权益 getter：返回对象一律补成「已开通」。
+// 注意：%orig 只能在 %hook 方法体内出现，所以这里逐个展开，不能用宏包。
 %hook BBUserPrivileges
 
-HG_PRIV_ACCESSOR(collins)
-HG_PRIV_ACCESSOR(wordroot)
-HG_PRIV_ACCESSOR(wordderive)
-HG_PRIV_ACCESSOR(wordsyn)
-HG_PRIV_ACCESSOR(bbnote)
-HG_PRIV_ACCESSOR(yanzhibao)
-HG_PRIV_ACCESSOR(wordlist)
-HG_PRIV_ACCESSOR(pdf)
-HG_PRIV_ACCESSOR(sushua)
-HG_PRIV_ACCESSOR(bbvip)
-HG_PRIV_ACCESSOR(qtvip)
+- (id)collins    { return HGEnsurePrivilege(%orig); }
+- (id)wordroot   { return HGEnsurePrivilege(%orig); }
+- (id)wordderive { return HGEnsurePrivilege(%orig); }
+- (id)wordsyn    { return HGEnsurePrivilege(%orig); }
+- (id)bbnote     { return HGEnsurePrivilege(%orig); }
+- (id)yanzhibao  { return HGEnsurePrivilege(%orig); }
+- (id)wordlist   { return HGEnsurePrivilege(%orig); }
+- (id)pdf        { return HGEnsurePrivilege(%orig); }
+- (id)sushua     { return HGEnsurePrivilege(%orig); }
+- (id)bbvip      { return HGEnsurePrivilege(%orig); }
+- (id)qtvip      { return HGEnsurePrivilege(%orig); }
 
 %end
 

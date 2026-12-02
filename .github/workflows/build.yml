@@ -18,15 +18,19 @@ jobs:
           set -e
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends \
-            clang lld build-essential fakeroot dpkg-dev \
+            clang lld llvm build-essential fakeroot dpkg-dev \
             libncurses5-dev libssl-dev libxml2-dev libz3-dev \
-            pkg-config git curl xz-utils zstd libtinfo5 ldid || \
-          sudo apt-get install -y --no-install-recommends \
-            clang lld build-essential fakeroot dpkg-dev \
-            libncurses5-dev libssl-dev libxml2-dev libz3-dev \
-            pkg-config git curl xz-utils zstd
+            pkg-config git curl xz-utils zstd make
           clang --version | head -2
-          which ldid && ldid -v || echo "ldid missing"
+          ls /usr/lib/llvm-*/bin | head -20 || true
+          which ld64.lld llvm-lipo llvm-strip llvm-ar llvm-objcopy || true
+
+      - name: Install ldid
+        run: |
+          set -e
+          curl -fsSL -o /tmp/ldid https://github.com/ProcursusTeam/ldid/releases/download/v2.1.5-procursus7/ldid_linux_x86_64
+          sudo install -m 755 /tmp/ldid /usr/local/bin/ldid
+          ldid -v || true
 
       - name: Install Theos
         run: |
@@ -35,8 +39,24 @@ jobs:
           curl -fsSL -o /tmp/sdks.tar.gz https://github.com/theos/sdks/archive/master.tar.gz
           mkdir -p "$THEOS/sdks"
           tar -xzf /tmp/sdks.tar.gz -C "$THEOS/sdks" --strip-components=1
+
+      - name: Wire linux toolchain
+        run: |
+          set -e
+          BIN="$THEOS/toolchain/linux/iphone/bin"
+          mkdir -p "$BIN"
+          ln -sf "$(command -v clang)"        "$BIN/clang"
+          ln -sf "$(command -v clang++)"      "$BIN/clang++"
+          ln -sf "$(command -v ld64.lld)"     "$BIN/ld"
+          ln -sf "$(command -v ldid)"         "$BIN/ldid"
+          ln -sf "$(command -v llvm-lipo)"    "$BIN/lipo"
+          ln -sf "$(command -v llvm-strip)"   "$BIN/strip"
+          ln -sf "$(command -v llvm-ar)"      "$BIN/ar"
+          ln -sf "$(command -v llvm-ranlib)"  "$BIN/ranlib"
+          ln -sf "$(command -v llvm-objcopy)" "$BIN/objcopy"
+          ln -sf "$(command -v llvm-otool)"   "$BIN/otool" 2>/dev/null || true
+          ls -l "$BIN"
           echo "$THEOS/bin" >> "$GITHUB_PATH"
-          ls "$THEOS/sdks" | head -5
 
       - name: Build rootful
         run: |
