@@ -1,6 +1,6 @@
 Package: com.langeasy.bbunlock
 Name: BBUnlock
-Version: 1.0.0
+Version: 1.1.0
 Architecture: iphoneos-arm
 Description: 不背单词会员权益解锁（本地 hook，无网络请求）
 Maintainer: local

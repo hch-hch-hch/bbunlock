@@ -6,7 +6,7 @@ include $(THEOS)/makefiles/common.mk
 
 TWEAK_NAME = BBUnlock
 
-BBUnlock_FILES = Tweak.xm
+BBUnlock_FILES = BBUnlock.m
 BBUnlock_CFLAGS = -fobjc-arc
 BBUnlock_FRAMEWORKS = Foundation UIKit
 
