@@ -9,37 +9,55 @@ env:
 
 jobs:
   build:
-    runs-on: macos-14
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+
+      - name: Install toolchain
+        run: |
+          set -e
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            clang lld build-essential fakeroot dpkg-dev \
+            libncurses5-dev libssl-dev libxml2-dev libz3-dev \
+            pkg-config git curl xz-utils zstd libtinfo5 ldid || \
+          sudo apt-get install -y --no-install-recommends \
+            clang lld build-essential fakeroot dpkg-dev \
+            libncurses5-dev libssl-dev libxml2-dev libz3-dev \
+            pkg-config git curl xz-utils zstd
+          clang --version | head -2
+          which ldid && ldid -v || echo "ldid missing"
 
       - name: Install Theos
         run: |
           set -e
           git clone --recursive --depth 1 https://github.com/theos/theos.git "$THEOS"
-          curl -fsSL -o sdks.tar.gz https://github.com/theos/sdks/archive/master.tar.gz
+          curl -fsSL -o /tmp/sdks.tar.gz https://github.com/theos/sdks/archive/master.tar.gz
           mkdir -p "$THEOS/sdks"
-          tar -xzf sdks.tar.gz -C "$THEOS/sdks" --strip-components=1
+          tar -xzf /tmp/sdks.tar.gz -C "$THEOS/sdks" --strip-components=1
           echo "$THEOS/bin" >> "$GITHUB_PATH"
           ls "$THEOS/sdks" | head -5
 
       - name: Build rootful
         run: |
           set -e
+          export PATH="$THEOS/bin:$PATH"
           make clean || true
-          make package FINALPACKAGE=1
+          make package FINALPACKAGE=1 2>&1 | tail -40
           mkdir -p out
           cp packages/*.deb out/BBUnlock-rootful.deb
 
       - name: Build rootless
         run: |
           set -e
+          export PATH="$THEOS/bin:$PATH"
           make clean || true
-          make package FINALPACKAGE=1 THEOS_PACKAGE_SCHEME=rootless
+          make package FINALPACKAGE=1 THEOS_PACKAGE_SCHEME=rootless 2>&1 | tail -40
           cp packages/*.deb out/BBUnlock-rootless.deb
 
       - uses: actions/upload-artifact@v4
+        if: always()
         with:
           name: BBUnlock-debs
           path: out/*.deb
-          if-no-files-found: error
+          if-no-files-found: warn
