@@ -1,0 +1,36 @@
+﻿name: Build BBUnlock
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Theos
+        run: |
+          export THEOS=$HOME/theos
+          git clone --recursive https://github.com/theos/theos.git $THEOS
+          curl -L https://github.com/theos/sdks/archive/master.tar.gz | tar xz
+          mv sdks-master $THEOS/sdks
+          echo "THEOS=$THEOS" >> $GITHUB_ENV
+
+      - name: Build rootful
+        run: |
+          make clean || true
+          make package FINALPACKAGE=1
+          mkdir -p out && mv packages/*.deb out/BBUnlock-rootful.deb
+
+      - name: Build rootless
+        run: |
+          make clean || true
+          make package FINALPACKAGE=1 THEOS_PACKAGE_SCHEME=rootless
+          mv packages/*.deb out/BBUnlock-rootless.deb
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: BBUnlock-debs
+          path: out/*.deb

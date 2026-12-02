@@ -1,0 +1,5 @@
+﻿{
+    Filter = {
+        Bundles = ( "cn.com.langeasy.LangEasyLexis" );
+    };
+}
